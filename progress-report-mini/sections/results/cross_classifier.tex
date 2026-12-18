@@ -1,0 +1,37 @@
+\subsection{Cross-Classifier Validation}
+
+A single positive result from a single classifier is not sufficient evidence that channel-aware training causes the recovery, since the gain could be an artefact of how an RBF-kernel SVM in particular responds to a wider training distribution. To separate the two explanations, the channel-aware training experiment was repeated with an MLP back-end on the identical channel mixture and seed, so both classifiers were trained on exactly the same degraded audio.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/three_model_comparison.png}
+\caption{All Three Systems by Channel Condition}
+\label{fig:three_model}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{table}[!ht]
+\centering
+\caption{Cross-Classifier Comparison Across Channel Conditions}
+\label{tab:mlp}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} *{3}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{Condition} & \textbf{SVM, clean-trained (\%)} & \textbf{SVM, VoIP-trained (\%)} & \textbf{MLP, VoIP-trained (\%)} \\
+\hline
+Clean               & 8.529  & 7.647  & \textbf{6.751} \\
+Opus 18 kbps        & 9.174  & 7.899  & \textbf{7.742} \\
+G.711 A-law         & 10.086 & 9.048  & \textbf{8.418} \\
+Opus 12 kbps + loss & 13.375 & 10.071 & \textbf{8.812} \\
+Opus 6 kbps + loss  & 34.524 & 22.171 & \textbf{20.519} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:mlp} and Figure~\ref{fig:three_model} place the clean-trained SVM, the VoIP-trained SVM, and the VoIP-trained MLP on the same paired subset. The MLP head not only reproduces the recovery pattern but outperforms the SVM at every condition, including on clean audio, where the full-evaluation-split EER improves further to 6.559\% against the SVM's 7.095\%. At the worst condition it recovers 14.01 points against the SVM's 12.35.
+
+This is the strongest evidence in the report that the finding is data-driven rather than model-specific. Two structurally unrelated classifiers, a kernel method that stores support vectors and a gradient-trained neural network, trained on identical degraded audio, both recover most of the lost performance and both do so with no cost on clean speech. Neither the recovery nor the absence of the expected clean-audio trade-off can be attributed to a property of either classifier, because the two share almost no inductive bias. The one factor common to both is the training data.
+
+For completeness: the MLP's own development-set EER during training was 8.906\% on the degraded mixture, against the SVM's 8.003\% on the same split. Both are development-split figures and are not comparable to the evaluation figures in Table~\ref{tab:mlp}. The MLP's slightly worse development figure alongside better evaluation figures at every condition is consistent with the SVM fitting the development mixture marginally more closely while generalising slightly less well.
+
+\FloatBarrier

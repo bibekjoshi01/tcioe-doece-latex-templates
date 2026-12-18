@@ -1,0 +1,10 @@
+\newpage
+\section*{ABSTRACT}
+\phantomsection
+\addcontentsline{toc}{section}{ABSTRACT}
+
+Synthetic speech produced by modern text-to-speech and voice-cloning systems is now realistic enough to threaten voice authentication and VoIP-based communication. This report examines whether a detector that identifies synthetic speech reliably on clean recordings continues to work once the same speech has passed through a real-time communication channel, and whether any loss of accuracy can be recovered. A frozen WavLM-large front-end with a lightweight classifier was trained on stratified 20,000-utterance partitions of the ASVspoof~5 corpus, and channel conditions were produced by genuine codec round-trips (Opus and G.711 A-law) followed by a bursty packet-loss model, applied to the same audio used for the clean measurement so that every comparison is exactly paired. On the paired evaluation subset the detector reaches 8.53\% equal error rate (EER) on clean audio and 9.17\% over a healthy Opus call, but degrades to 34.52\% under 6~kbps compression with 20\% packet loss. Re-optimising the decision threshold recovers none of this loss, showing that the channel destroys discriminative information rather than merely shifting the score distribution. Training on a mixture of channel conditions recovers 12.35 points at the worst condition while also improving clean-audio EER on the full evaluation split from 7.86\% to 7.10\%. A structurally unrelated classifier reproduced the same pattern, and both systems operate well within real-time limits on GPU.
+
+\vspace{0.5cm}
+
+\textit{Keywords: Audio Deepfake Detection, Channel-Aware Training, Codec Compression, Packet Loss, Real-Time Communication, Synthetic Speech, VoIP, WavLM}

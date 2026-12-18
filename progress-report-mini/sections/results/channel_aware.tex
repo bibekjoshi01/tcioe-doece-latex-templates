@@ -1,0 +1,39 @@
+\subsection{Channel-Aware Training}
+
+Since re-thresholding recovers nothing, the only remaining lever is the training data. An SVM was trained on an equal five-way mixture, 20\% each, of clean audio and the four VoIP conditions, using an independently degraded development split for model selection and threshold calibration. Hyperparameters and random seed are identical to the clean baseline, so the training audio is the only variable that changed between the two systems being compared.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/e3_channel_aware.png}
+\caption{Channel-Aware Training Against the Clean Baseline}
+\label{fig:e3}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{table}[!ht]
+\centering
+\caption{Effect of Channel-Aware Training on the SVM Back-End}
+\label{tab:e3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} *{3}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{Call condition} & \textbf{Clean-trained (\%)} & \textbf{VoIP-trained (\%)} & \textbf{Improvement (pt)} \\
+\hline
+Clean, no call             & 8.529  & 7.647  & $+$0.882 \\
+Opus 18 kbps, good call    & 9.174  & 7.899  & $+$1.275 \\
+G.711, landline gateway    & 10.086 & 9.048  & $+$1.038 \\
+Opus 12 kbps, weak signal  & 13.375 & 10.071 & $+$3.304 \\
+Opus 6 kbps, poor mobile   & 34.524 & \textbf{22.171} & $+$\textbf{12.353} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:e3} reports the effect of channel-aware training on the SVM over the same paired subset, and the left panel of Figure~\ref{fig:e3} plots the comparison by condition. Two findings follow, the second of which was not anticipated.
+
+First, the improvement scales with the severity of the degradation, rising from $+0.88$ points on clean audio to $+12.35$ at the worst condition. That gradient is itself the evidence for why the method works, since generic regularisation or merely noisier training data would improve all conditions roughly equally. A gain growing monotonically with channel severity is the signature of distribution matching: the model has learned the specific degradations it will encounter rather than becoming generally more robust. Support-vector fraction rose from 6.4\% to 10.0\%, confirming the degraded data is genuinely harder to separate rather than noisier around an unchanged boundary.
+
+Second, and contrary to the trade-off anticipated when the experiment was designed, clean-audio performance improved rather than degraded, with clean EER on the full evaluation split falling from 7.855\% to 7.095\%. The standard expectation is that training on degraded audio costs accuracy on pristine audio because capacity is spent on conditions clean input never presents; that cost did not materialise. The most plausible explanation is that codec and packet-loss augmentation acts as domain regularisation, discouraging reliance on brittle high-frequency artefacts that are present in the clean training data but do not generalise to the unseen attacks in the evaluation split.
+
+The right panel scores all four train/test combinations on the full evaluation split and states the deployment case directly. The worst of the four train/test combinations is the one in which a naively deployed system would be operating: trained on clean audio, tested on VoIP audio, at 16.79\% EER. Training on the VoIP mixture reduces that to 12.30\% while simultaneously improving the clean-tested figure from 7.86\% to 7.09\%. There is no cell in the matrix where channel-aware training is the worse choice.
+
+\FloatBarrier

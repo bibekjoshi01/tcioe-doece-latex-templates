@@ -1,0 +1,9 @@
+\subsection{Evaluation Discipline}
+
+All architecture, layer, and hyperparameter decisions in this report were made against the development split. The evaluation split was spent exactly once per trained model, enforced by a persistent sentinel file that raises an error on any second use of the evaluation data under the same run tag. This single-pass discipline is followed throughout the project, and it is the reason the development and evaluation figures reported below differ as much as they do: the gap is a genuine generalisation measurement rather than an artefact of repeated tuning.
+
+The primary metric is the Equal Error Rate (EER), the error rate at the operating point where the miss rate and the false-alarm rate are equal. EER is threshold-free, which makes it the appropriate metric for comparing conditions whose score distributions have shifted. Alongside it, error rates are reported at a single decision threshold frozen on the development split before the evaluation data was touched, since a deployed detector must operate at one fixed threshold and cannot re-tune itself per call. ROC-AUC is reported as a threshold-independent measure of separability.
+
+Accuracy is deliberately not used as a headline metric. The evaluation split is approximately 80\% spoof, and the training split approximately 90\%, so a classifier that labels every utterance as spoof would score close to 80\% accuracy on evaluation while making no useful distinction between the two classes. The two error types are therefore reported separately throughout: \textit{spoof missed} (the miss rate, a spoofed utterance passed as genuine) and \textit{bonafide flagged} (the false-alarm rate, a genuine speaker rejected as synthetic). For a security application these two failures have markedly different costs, and the degradation results show that different channel conditions push the system toward different ones.
+
+\FloatBarrier

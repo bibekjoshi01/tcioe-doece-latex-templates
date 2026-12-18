@@ -1,0 +1,35 @@
+\section{REMAINING WORK}
+
+The work completed so far establishes that a frozen WavLM representation with a lightweight classifier detects synthetic speech reliably on clean audio, survives a healthy VoIP call at negligible cost, and fails on poor-network conditions in a way threshold adjustment cannot correct, but that training on a mixture of channel conditions recovers most of that loss without harming clean-audio performance. The result was independently confirmed with a second, structurally unrelated classifier, and both trained systems run well within real-time constraints on GPU.
+
+What remains is the transition from a measured detector to a deployed one. Table~\ref{tab:remaining} lists the major tasks, each paired with the measurement that motivates it, ordered so that the model is brought to deployment strength before the system it will run inside is built around it.
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm} p{9.5cm}}
+\caption{Remaining Work and Execution Plan} \label{tab:remaining} \\
+\hline
+\textbf{Remaining Task} & \textbf{Plan to Execute} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Remaining Task} & \textbf{Plan to Execute} \\
+\hline
+\endhead
+\hline
+\endfoot
+Train on the full dataset for deployment &
+Every system reported here was trained on a 20{,}000-utterance subset, and the scaling curve had not flattened at that ceiling. Retrain both back-ends on the full ASVspoof~5 training partition over the same channel mixture, holding the front-end, seed, and five conditions fixed so the result stays directly comparable. Since the scaling study showed attack variety rather than utterance count to be the binding constraint, the enlarged set will also add attack types absent from the current subset, including present-day voice-cloning tools. \\
+Close the residual gap under poor-network conditions &
+Channel-aware training adapted only the classifier and left 20--22\% EER unrecovered at the worst condition, so the residual loss lies either in the decision rule or in the frozen representation. Three changes target it, each measured against the same five conditions: unfreeze the upper WavLM layers so the front-end itself adapts to codec-degraded audio; sample bitrate and loss rate continuously during training so the model covers the deployment envelope rather than five points inside it; and replace uniform layer averaging with a learned layer-weighting back-end (MHFA), already justified by uniform weights beating every individual layer. \\
+Develop the custom VoIP system &
+All conditions so far come from an offline codec round-trip at pinned bitrates and loss rates. Build a WebRTC-based calling application with its own signalling and media path, plus a receiver-side tap exposing the decoded stream for scoring. This supplies the live, continuously varying transport a pinned simulation cannot, and gives full control over where in the pipeline detection is applied. \\
+Integrate the detection service with the VoIP system &
+Deploy the VoIP-trained models behind the streaming API and connect it to the receiver-side tap. Inference consumes 3-second chunks, matching the crop length the models were trained on, and per-call decisions are formed by temporal aggregation over successive chunks rather than from any single one, since an isolated chunk error costs far less once aggregated across a call. \\
+Evaluate and test on live calls &
+The EER figures reported here are simulation figures, and the live system must be measured against them under real network conditions. Testing covers detection performance on genuine and synthetic audio played through live calls, including calls placed in background noise, which is the one channel effect named in the objectives that the offline simulation does not cover; per-call end-to-end latency including transport and aggregation; and throughput under concurrent streams, with a clean front-end/back-end timing split obtained by scoring pre-extracted embeddings. \\
+\end{longtable}
+
+Two smaller analysis corrections noted in the limitations are carried alongside this work: regrouping the per-attack breakdown by the manifest's \texttt{attack\_label} field to convert it into a true per-algorithm result, and running the paired bootstrap over the 4{,}000-utterance subset to attach confidence intervals to the reported improvements. Both reuse decision scores that have already been computed and require no retraining.
+
+The operating points established so far are the baseline against which all of the above will be measured: 7.10\% EER on clean audio for the SVM on the full evaluation split, and 22.17\% at the worst channel condition on the paired subset, against 6.56\% and 20.52\% for the MLP. Full-dataset training, front-end fine-tuning, continuous channel randomisation, and the MHFA back-end must each improve on these figures to justify their added complexity, while remaining inside the real-time budget already measured, which is the constraint every subsequent change must continue to satisfy.

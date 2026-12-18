@@ -1,0 +1,41 @@
+\documentclass[12pt,a4paper]{article}
+
+% Styles
+\input{styles}
+
+% Document Starting
+% ---------------------------------------------------------------
+\begin{document}
+
+% --- Frontmatter ---
+\pagenumbering{roman}
+\input{frontmatter/cover_page}
+\input{frontmatter/abstract}
+\input{frontmatter/toc}
+\input{frontmatter/list_of_abbreviations}
+
+% --- Main content ---
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Objectives
+\input{sections/objectives}
+
+% Methodology
+\input{sections/methodology/index}
+
+% Results and Analysis
+\input{sections/results/index}
+
+% Remaining Work
+\input{sections/remaining_work}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{REFERENCES}
+\renewcommand{\refname}{REFERENCES}
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+\end{document}

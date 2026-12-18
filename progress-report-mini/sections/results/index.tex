@@ -1,0 +1,12 @@
+\section{RESULTS AND ANALYSIS}
+
+This section reports the complete set of results obtained so far. It proceeds in the order the experiments were run and in the order the findings depend on one another. The clean-audio baseline establishes the reference operating point, and the design studies that follow justify the front-end and back-end configuration used everywhere else. The paired degradation study then measures what the channel costs, and the recalibration test establishes that the loss is informational rather than a threshold problem, which is what motivates channel-aware training. That result is replicated with a second classifier family, and both trained systems are finally timed against the real-time boundary. The limitations that qualify these results are stated at the end.
+
+\input{sections/results/baseline}
+\input{sections/results/ablations}
+\input{sections/results/degradation}
+\input{sections/results/recalibration}
+\input{sections/results/channel_aware}
+\input{sections/results/cross_classifier}
+\input{sections/results/latency}
+\input{sections/results/limitations}

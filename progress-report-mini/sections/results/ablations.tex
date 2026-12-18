@@ -1,0 +1,49 @@
+\subsection{Design Justification}
+
+\subsubsection{Layer Selection}
+
+Because the baseline averages all 25 hidden states uniformly, nine of the 24 transformer layers were tested individually against that average to check whether synthesis artefacts concentrate at a particular depth of the network. If they did, selecting a single layer would give a smaller and faster front-end at no cost in accuracy.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/layer_ablation.png}
+\caption{Development EER by WavLM Layer}
+\label{fig:layer_ablation}
+\end{figure}
+
+Figure~\ref{fig:layer_ablation} plots each layer's development EER against the all-layer average, and the result is a pronounced U-shape. Early layers carry almost no discriminative signal (layer~1: 24.0\% EER, ROC-AUC 0.795), performance peaks mid-network (layer~13: 3.042\%), and degrades again toward the output (layer~24: 5.36\%). This is consistent with the earliest layers still encoding low-level acoustic detail not yet organised into speech structure, while the deepest layers have specialised toward the linguistic content WavLM was pre-trained to model, discarding the fine-grained synthesis artefacts that matter here.
+
+The decisive observation, however, is that no individual layer beats the all-layer average of 2.676\%, not even the best one. If a single layer held the discriminative signal, averaging it with 24 uninformative layers would dilute it and the best single layer would win. The reverse holds, which means different layers carry complementary evidence and uniform aggregation adds information rather than diluting it.
+
+This has a direct architectural consequence: if uniform, untrained weights already beat every individual layer, a back-end that learns the layer weights should outperform uniform weighting. A learned layer-weighting back-end such as MHFA is therefore carried into the remaining work on the strength of this measurement rather than on general expectation.
+
+\subsubsection{Hyperparameter Saturation}
+
+A grid over regularisation strength, kernel width, and class weighting was run on the best single layer to establish whether further back-end tuning was worthwhile before moving on to the channel experiments.
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{table}[!ht]
+\centering
+\caption{SVM Hyperparameter Sweep (Development Split, Best Single Layer)}
+\label{tab:hparam}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{3cm}}
+\hline
+\textbf{Hyperparameters} & \textbf{Dev EER (\%)} \\
+\hline
+$C = 1.0$, $\gamma =$ scale, class weight balanced (baseline) & 3.042 \\
+$C = 1.0$, $\gamma =$ scale, class weight none & 2.970 \\
+$C = 0.5$, $\gamma =$ scale, class weight none & 3.420 \\
+$C = 5.0$, $\gamma =$ scale, class weight none & \textbf{2.925} \\
+$C = 10.0$, $\gamma =$ scale, class weight none & \textbf{2.925} \\
+$C = 1.0$, $\gamma = 0.001$, class weight none & 2.991 \\
+$C = 5.0$, $\gamma = 0.0001$, class weight none & 3.101 \\
+\hline
+\end{tabularx}
+\end{table}
+
+The grid reported in Table~\ref{tab:hparam} spans only 2.925\% to 3.420\% EER, a range of half a percentage point, and $C = 5$ and $C = 10$ produce identical results, indicating that the regularisation term has stopped influencing the solution. Training EER remained exactly 0.000\% at every setting, including the most heavily regularised one.
+
+Taken together, these two observations show that the classifier is feature-limited rather than regularisation-limited: the representation, not the decision rule fitted on top of it, is what bounds performance. Further SVM tuning was discontinued on this evidence, and the baseline configuration of $C = 1.0$, $\gamma =$ scale, balanced class weighting was carried forward unchanged into every subsequent experiment. This is also why the channel experiments that follow vary only the training audio and hold the classifier fixed, since the representation is where any further gain must come from.
+
+\FloatBarrier

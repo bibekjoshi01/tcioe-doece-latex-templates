@@ -1,0 +1,31 @@
+\subsection{Experimental Configuration}
+
+Table~\ref{tab:config} lists the configuration held constant across every experiment reported here. A single global random seed is shared by all experiments, and the channel-mixture composition used for channel-aware training is fixed at five equal parts.
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{table}[H]
+\centering
+\caption{Experimental Configuration}
+\label{tab:config}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\hline
+\textbf{Component} & \textbf{Setting} \\
+\hline
+Front-end & \texttt{microsoft/wavlm-large}, frozen, mean over all 25 hidden states (24 transformer layers and the feature projection) \\
+Input & 3.0~s fixed crop, 16~kHz mono, deterministic per-utterance seed \\
+SVM classifier & RBF kernel, $C = 1.0$, $\gamma =$ scale, class weight balanced \\
+MLP classifier & 2 hidden layers (256, 64), dropout 0.3, 279{,}553 parameters \\
+Dataset & ASVspoof~5 \cite{wang24_asvspoof}, stratified 20{,}000-utterance train / dev / eval splits \\
+Training split & 17{,}938 spoof (89.7\%), 2{,}062 bonafide (10.3\%); 400 speakers, 50.6\% male / 49.4\% female \\
+Evaluation split & 15{,}913 spoof (79.6\%), 4{,}087 bonafide (20.4\%); 735 speakers, 47.3\% male / 52.7\% female \\
+Channel mixture & 20\% each: clean, Opus 18~kbps, Opus 12~kbps + loss, Opus 6~kbps + loss, G.711 \\
+Label convention & spoof $=1$ (positive class), bonafide $=0$ \\
+Global random seed & 1234, shared across every experiment in this report \\
+\hline
+\end{tabularx}
+\end{table}
+
+The evaluation split is speaker- and attack-disjoint from training and development, meaning it contains spoofing attack algorithms that the model has never seen. This is a deliberate property of the ASVspoof~5 protocol and is what makes the evaluation-split figures a measurement of generalisation to unseen attacks rather than of fit to known ones.
+
+\FloatBarrier

@@ -1,0 +1,14 @@
+\subsection{Front-End and Classifier}
+
+Detection is performed on short streaming-sized segments rather than whole utterances, consistent with the eventual target of scoring a live call. Audio is cropped to a fixed 3.0-second window at 16~kHz, with the crop seeded per utterance so the identical segment is reproduced across every experiment. The clip is embedded using a frozen WavLM-large model \cite{Chen2022_wavlm} (317M parameters), never fine-tuned at any point in this study. WavLM-large has 24 transformer layers and exposes 25 hidden states, the convolutional feature projection together with the output of each layer. All 25 are mean-pooled across time and then averaged uniformly, giving a 1024-dimensional representation per segment; the justification for averaging rather than selecting a layer comes from the layer comparison reported later.
+
+Two structurally unrelated back-end classifiers are trained on these embeddings:
+
+\begin{itemize}
+\item \textbf{Support Vector Machine (SVM)} \cite{Cortes1995_svm} with an RBF kernel ($C = 1.0$, $\gamma =$ scale, balanced class weighting), used as the primary system throughout the study.
+\item \textbf{Multilayer Perceptron (MLP)}, a small feedforward network with two hidden layers (256 and 64 units, dropout 0.3, 279{,}553 parameters in total), trained on identical data and used solely to test whether the conclusions of the study depend on the choice of classifier.
+\end{itemize}
+
+Keeping the front-end frozen and varying only the back-end means that any difference between the two systems is attributable to the classifier, and any effect shared by both is attributable to the representation or to the training data.
+
+\FloatBarrier

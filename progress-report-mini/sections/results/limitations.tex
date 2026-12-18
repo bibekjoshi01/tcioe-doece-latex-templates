@@ -1,0 +1,19 @@
+\subsection{Limitations}
+
+The following qualifications apply to the results above and should be read alongside the remaining work.
+
+\begin{itemize}[itemsep=3pt]
+\item \textbf{Channel simulation, not live capture.} Conditions are generated offline through \texttt{ffmpeg} and a statistical loss model. A real call also involves jitter-buffer adaptation, echo cancellation, and device-specific processing, so the measured degradation is a lower bound.
+
+\item \textbf{Subset measurement.} The channel experiments use a paired 4{,}000-utterance subset of the evaluation split. Pairing leaves relative deltas unaffected, but absolute figures carry roughly one percentage point of sampling uncertainty.
+
+\item \textbf{Attack-family breakdown incomplete.} The per-attack analysis groups by acoustic condition rather than by spoofing algorithm, because it read \texttt{attack\_tag} instead of \texttt{attack\_label}. This is a parsing correction, not a missing measurement.
+
+\item \textbf{Dataset currency.} The ASVspoof~5 attacks predate current voice-cloning tools, so the results are valid as a controlled comparison across channel conditions but not as a claim about present-day adversaries.
+
+\item \textbf{Front-end never fine-tuned.} Channel-aware training adapts only the classifier; WavLM remains frozen throughout. The residual 20--22\% EER at the worst condition may partly reflect information the frozen representation no longer carries under heavy codec loss, which no back-end could recover from those embeddings. Unfreezing the upper layers is part of the remaining work.
+
+\item \textbf{Classifier-only latency not isolated.} The GPU classifier-only timings sit within measurement noise; scoring pre-extracted embeddings would separate them cleanly.
+\end{itemize}
+
+\FloatBarrier

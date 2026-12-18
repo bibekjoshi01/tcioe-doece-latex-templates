@@ -1,0 +1,117 @@
+% Packages
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{rotating}
+\usepackage{hyperref}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\hypersetup{hidelinks}
+\usepackage{datetime}
+\usepackage{titlesec}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{chngcntr}
+\usepackage{pgfplots}
+\usepackage{pdflscape}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{etoolbox}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit}
+\tikzset{
+  archbox/.style={rectangle, rounded corners, draw=blue!60!black, fill=blue!5,
+    minimum width=7.6cm, text width=7.2cm, minimum height=0.9cm, align=center,
+    font=\small, inner sep=4pt},
+  archboxhalf/.style={rectangle, rounded corners, draw=blue!60!black, fill=blue!5,
+    minimum width=3.5cm, text width=3.3cm, minimum height=1.5cm, align=center,
+    font=\small, inner sep=4pt},
+  archarr/.style={-{Latex[length=2.2mm]}, thick, blue!60!black}
+}
+
+% Figure
+% ---------------------------------------------------------------
+\counterwithin{figure}{section} 
+\renewcommand{\thefigure}{\thesection-\arabic{figure}}
+
+\counterwithin{table}{section} 
+\renewcommand{\thetable}{\thesection-\arabic{table}}
+
+\counterwithin{equation}{section}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+
+
+
+% Float placement
+% ---------------------------------------------------------------
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+% Breathing room around every figure and table: roughly one 1.5-spaced line
+% above and below, a little more than the LaTeX defaults
+\setlength{\intextsep}{22pt plus 4pt minus 4pt}     % float set within the text
+\setlength{\textfloatsep}{22pt plus 4pt minus 4pt}  % float at the top or bottom of a page
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}      % between two adjacent floats
+\setlength{\abovecaptionskip}{10pt}                 % graphic or table to its caption
+\setlength{\belowcaptionskip}{6pt}                  % caption to what follows it
+
+% Layout
+% ---------------------------------------------------------------
+\geometry{left=1.5in,right=1in,top=1in,bottom=1in} % Page margin
+\setstretch{1.5} % line spacing
+\setlength{\parindent}{0pt} % No indentation
+\setlength{\parskip}{13pt} % Normal Paragraph spacing
+\sloppy
+
+
+% Section formatting
+% ---------------------------------------------------------------
+\titleformat{\section}          % command
+  {\normalsize\bfseries}        % font: 12pt bold
+  {\thesection.}                % section number with dot
+  {0.5em}                       % space between number and title
+  {}                            % before-code
+\titlespacing*{\section}        % spacing for section
+  {0pt}                         % left margin
+  {0pt}                         % space above
+  {0cm}                         % space below (after title)
+
+% Every section starts on a fresh page, with any pending floats flushed first
+% so a leftover table or figure cannot push a section heading down the page
+\newcommand{\sectionbreak}{\clearpage}
+
+\titleformat{\subsection}
+{\normalsize\bfseries}
+{\thesubsection}
+{0.5em}
+{}
+\titlespacing*{\subsection}{0pt}{0pt}{-0.2cm}
+
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{0pt}{-0.3cm}
+
+% Table line spacing: body text is 1.5-spaced, but wrapped table cells are set
+% tighter so that multi-line cells stay compact and readable
+% ---------------------------------------------------------------
+\AtBeginEnvironment{table}{\setstretch{1.15}}
+\AtBeginEnvironment{longtable}{\setstretch{1.15}}
+
+% List formatting
+% ---------------------------------------------------------------
+\setlist[itemize]{
+  label={\large\textbf{\textbullet}},
+  itemsep=5pt, left=1.5em, labelsep=0.5em, topsep=-5pt, parsep=0pt, partopsep=0pt}
+
+% Date formatting
+% ---------------------------------------------------------------
+\newdateformat{monthyeardate}{\monthname[\THEMONTH] \THEYEAR}

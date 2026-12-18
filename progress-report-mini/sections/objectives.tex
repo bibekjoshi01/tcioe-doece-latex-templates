@@ -1,0 +1,37 @@
+\section{OBJECTIVES}
+
+The objectives of this project are:
+
+\begin{itemize}
+    \item To develop and validate an audio deepfake detection service using existing machine learning models for synthetic speech classification.
+    \item To integrate the developed detection service with a real-time communication (RTC) system and evaluate the effects of codec compression, packet loss, and background noise on detection performance and latency.
+\end{itemize}
+
+The work so far addresses the first objective in full and the measurement component of the second. Table~\ref{tab:objective_status} sets each target against what has been achieved and where it is reported.
+
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+\begin{table}[!ht]
+\centering
+\caption{Progress Against Project Objectives}
+\label{tab:objective_status}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{4.2cm}}
+\hline
+\textbf{Target} & \textbf{Status} & \textbf{Reported in} \\
+\hline
+Clean-audio detection baseline & Achieved & Clean Baseline \\
+Front-end and classifier design validated & Achieved & Design Justification \\
+Reproducible RTC channel simulation & Achieved & RTC Channel Simulation \\
+Paired measurement of loss over VoIP channels & Achieved & Paired Channel Degradation \\
+Whether the channel loss is recoverable & Achieved & Threshold Recalibration and Channel-Aware Training \\
+Replication with a second classifier family & Achieved & Cross-Classifier Validation \\
+Real-time feasibility of the trained systems & Achieved & Real-Time Feasibility \\
+Effect of background noise on detection & Outstanding & Remaining Work \\
+Integration with a live RTC pipeline & Outstanding & Remaining Work \\
+\hline
+\end{tabularx}
+\end{table}
+
+The first objective is complete. The second is partially complete: the effect of codec compression and packet loss on detection performance and latency has been measured and shown to be recoverable by channel-aware training. Two components remain outstanding, the effect of background noise and integration with a running RTC system; both are set out in the remaining work, where they are measured together on live calls.
+
+\FloatBarrier

@@ -1,0 +1,37 @@
+\subsection{Paired Channel Degradation}
+
+The frozen, clean-trained baseline was scored on the same 4{,}000 evaluation utterances passed through each of the five simulated channel conditions. Because the pairing is exact, meaning each condition operates on the identical audio crop used for the clean measurement, any difference in score between conditions is attributable to the channel alone. The clean control on this subset reads 8.529\% against the 7.855\% measured on the full evaluation split, a difference within the sampling uncertainty of the smaller sample; comparisons below are therefore made against the subset's own control.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/e2_degradation.png}
+\caption{Separability and Error Types by Condition}
+\label{fig:e2_degradation}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{4pt}
+\begin{table}[!ht]
+\centering
+\caption{Detection Performance by Channel Condition (Clean-Trained System, Paired 4,000-Utterance Subset)}
+\label{tab:e2}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} *{5}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{Condition} & \textbf{Realised loss (\%)} & \textbf{EER (\%)} & \textbf{$\Delta$ EER (pt)} & \textbf{ROC-AUC} & \textbf{Spoof missed (\%)} \\
+\hline
+Clean (control)      & 0.00  & 8.529  & ---     & 0.9679 & 5.41 \\
+Opus 18 kbps         & 0.00  & 9.174  & $+$0.645  & 0.9639 & 5.16 \\
+G.711 A-law, 8 kHz   & 0.98  & 10.086 & $+$1.557  & 0.9563 & 7.96 \\
+Opus 12 kbps + loss  & 2.44  & 13.375 & $+$4.846  & 0.9410 & 3.61 \\
+Opus 6 kbps + loss   & 20.01 & \textbf{34.524} & $+$\textbf{25.995} & \textbf{0.7392} & 0.84 \\
+\hline
+\end{tabularx}
+\end{table}
+
+The shape of the degradation, reported in Table~\ref{tab:e2} and in the left panel of Figure~\ref{fig:e2_degradation}, is more informative than any single number within it. A healthy VoIP call costs almost nothing: Opus at 18~kbps adds 0.645 points of EER over clean audio, and a landline-style G.711 gateway adds 1.557. A weak signal at 12~kbps with light loss costs 4.846 points, which is significant but leaves the system usable. The worst condition, however, is not a continuation of that trend but a collapse: at 6~kbps with 20\% realised bursty loss, EER reaches 34.524\% and ROC-AUC falls to 0.7392, approaching the point where the two classes are barely separable at all.
+
+In practical terms, the detector does not degrade gracefully across the range of call quality: it is almost unaffected by what a typical call presents, then fails sharply once the channel passes a severity threshold somewhere between the 12~kbps and 6~kbps operating points. A system deployed without knowledge of that boundary would appear to work in testing and fail precisely on calls placed over poor mobile connections, which are common in practice.
+
+The right panel of the same figure, which separates the two error types at the frozen operating point, shows that this failure is also asymmetric. At the frozen operating point, the proportion of genuine speakers wrongly flagged as synthetic rises from 10.57\% on clean audio to 80.64\% at the worst condition, while the proportion of spoofed utterances missed falls to 0.84\%. The system has not become uniformly worse; it has become unusable in one specific direction. The recalibration test that follows establishes what this asymmetry does and does not mean.
+
+\FloatBarrier

@@ -1,0 +1,34 @@
+\subsection{Real-Time Feasibility}
+
+Detection accuracy is only half the requirement, since the target is a service that scores a live call while it is in progress. Inference latency was measured for both trained systems on GPU and CPU: 50 timed trials per configuration on GPU and 10 on CPU, with the WavLM front-end and the classifier timed separately and warm-up passes excluded so one-time initialisation cost does not contaminate the measurement.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/latency.png}
+\caption{GPU Latency and CPU Real-Time Factor}
+\label{fig:latency}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{6pt}
+\begin{table}[!ht]
+\centering
+\caption{Inference Latency and Real-Time Factor per 3-Second Chunk}
+\label{tab:latency}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} *{4}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{System} & \textbf{GPU total (ms)} & \textbf{GPU RTF} & \textbf{CPU total (ms)} & \textbf{CPU RTF} \\
+\hline
+SVM, VoIP-trained (2,000 SVs)      & 80.49 & 0.0268 & 1,694.81 & \textbf{0.5649} \\
+MLP, VoIP-trained (279,553 params) & \textbf{74.07} & \textbf{0.0247} & 2,733.96 & 0.9113 \\
+\hline
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:latency} reports the measurements, which Figure~\ref{fig:latency} plots against the RTF $=1.0$ real-time boundary. On GPU, both systems process a 3-second chunk in roughly 74--80~ms, a real-time factor of 0.025--0.027, or approximately 37 to 40 times faster than the audio being analysed. This leaves a substantial margin for the additional per-call cost of a deployed service: buffering, transport, temporal aggregation across chunks, and concurrent streams from multiple calls sharing the same accelerator.
+
+The WavLM front-end accounts for nearly all of this latency, with either classifier contributing single-digit milliseconds, small enough to fall within normal GPU timing jitter. The two classifiers therefore cannot be meaningfully distinguished on inference cost at the current training-set size: the 6~ms difference in Table~\ref{tab:latency} should be read as the front-end dominating and the back-end choice being effectively free, not as the MLP being faster. Since the MLP is also the more accurate at every channel condition, the accuracy comparison decides the choice and the latency comparison does not constrain it.
+
+The CPU measurements are the more consequential result for deployment planning. The SVM retains wide margin at RTF 0.56, but the MLP sits at RTF 0.91, close enough to the real-time boundary that any additional load, a second concurrent stream, or a slower machine would push it past 1.0 and cause the detector to fall behind the call. GPU inference is therefore a deployment requirement rather than an optimisation, and CPU-only hardware cannot be assumed sufficient for the more accurate of the two systems.
+
+\FloatBarrier

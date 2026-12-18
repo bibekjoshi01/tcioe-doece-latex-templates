@@ -1,0 +1,17 @@
+\subsection{RTC Channel Simulation}
+
+VoIP conditions are produced by a genuine codec round-trip rather than by an approximation of one. Audio is encoded and decoded through \texttt{ffmpeg} using either Opus in VoIP mode with 20~ms frames, or G.711 A-law at 8~kHz, and the decoded signal is then passed through a two-state Gilbert--Elliott bursty packet-loss model with repeat-and-fade concealment, automatic gain control, and an 80~Hz high-pass filter. The Gilbert--Elliott model is used in preference to independent random dropping because real network loss on RTC paths is correlated and arrives in bursts, and a burst of consecutive lost frames is a substantially harder condition for both the concealment algorithm and the detector than the same number of isolated drops.
+
+Three properties of the simulation are relevant when reading the results:
+
+\begin{itemize}
+\item \textbf{Pinned operating points.} Bitrates and loss rates are fixed per condition rather than sampled, so each reported figure describes one specific operating point instead of an average over an unstated range.
+
+\item \textbf{Exact pairing.} Degradation is applied to the same 3-second crop used for the clean measurement, so clean and degraded scores are computed on identical audio content by construction; this was verified numerically, with a passthrough condition reproducing the cached clean features to within floating-point tolerance. Every difference reported for the degraded conditions is therefore attributable to the channel alone.
+
+\item \textbf{No silent fallback.} Codec priming delay is removed by cross-correlation before scoring, and if a requested codec is unavailable the pipeline raises an error rather than substituting an approximation. This prevents a missing codec from silently becoming a weaker, unlabelled condition.
+\end{itemize}
+
+Five conditions are used throughout the report, chosen to span the range of call quality a deployed detector would encounter: clean audio as a control, Opus at 18~kbps representing a healthy call, G.711 A-law representing a landline or PSTN gateway, Opus at 12~kbps with light loss representing a weak signal, and Opus at 6~kbps with heavy loss representing a poor mobile connection.
+
+\FloatBarrier

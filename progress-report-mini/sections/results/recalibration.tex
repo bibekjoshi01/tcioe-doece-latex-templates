@@ -1,0 +1,69 @@
+\subsection{Threshold Recalibration}
+
+The error asymmetry seen under degradation suggests an optimistic hypothesis: perhaps the channel merely shifts the score distribution without destroying the separation between classes, in which case re-optimising the decision threshold per condition would restore most of the loss at negligible cost. This was tested directly, since accepting or rejecting it determines whether the project needs to change the training data at all.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/recalibration.png}
+\caption{Frozen Against Recalibrated Thresholds}
+\label{fig:recalibration}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+\begin{table}[!ht]
+\centering
+\caption{Frozen Threshold Against Per-Condition Re-Optimised Threshold}
+\label{tab:recal}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} *{4}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{Condition} & \textbf{Frozen: missed (\%)} & \textbf{Frozen: flagged (\%)} & \textbf{Recal: missed (\%)} & \textbf{Recal: flagged (\%)} \\
+\hline
+Clean               & 5.41 & 10.57 & 8.49  & 8.54 \\
+Opus 18 kbps        & 5.16 & 12.48 & 9.14  & 9.17 \\
+G.711 A-law         & 7.96 & 11.72 & 10.11 & 10.19 \\
+Opus 12 kbps + loss & 3.61 & 27.26 & 13.37 & 13.50 \\
+Opus 6 kbps + loss  & 0.84 & 80.64 & 34.53 & 34.65 \\
+\hline
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:recal} compares the frozen threshold against a threshold re-optimised for each condition, and Figure~\ref{fig:recalibration} plots the worst-case error under each. The hypothesis is rejected. At every condition, whichever threshold is chosen, the two recalibrated columns converge on that condition's own equal error rate: 8.49 and 8.54 against a clean EER of 8.529; 34.53 and 34.65 against a worst-case EER of 34.524. That convergence is the definition of the equal-error point, and it means there is no threshold anywhere on the score axis that performs better than the EER already reported in Table~\ref{tab:e2}. Re-thresholding therefore recovers none of the lost performance.
+
+This is the central negative result of the study, and it is what makes the rest of the work necessary. The channel does not displace the score distribution while preserving class separation; it destroys the discriminative information itself. The 80.64\% false-alarm rate at the frozen threshold is a symptom of that collapse rather than its cause, and no amount of operating-point tuning or adaptive thresholding can correct it. Since the decision rule cannot be repaired, the only remaining lever is the training data, which the next experiment tests.
+
+\subsubsection{Two Distinct Failure Modes}
+
+The two codec families do not fail in the same way, and the difference matters for a security application.
+
+Opus compression collapses scores toward the decision boundary from both directions rather than biasing them one way. G.711 behaves oppositely: it is the only condition where the miss rate rises above the clean baseline, 7.96\% against 5.41\%, consistent with 8~kHz narrowband transmission removing the discriminative content above 4~kHz. Where Opus makes the system over-cautious, rejecting genuine speakers, G.711 makes it under-cautious, passing spoofed speech as genuine. For a detector intended to identify fraudulent calls the second failure is the more serious, and it occurs on precisely the landline and PSTN gateway paths that a fraudulent caller can most easily select.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/results/score_collapse.png}
+\caption{Spoof-Class Score Collapse}
+\label{fig:score_collapse}
+\end{figure}
+
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+\begin{table}[!ht]
+\centering
+\caption{Spoof-Class Decision Scores by Acoustic-Condition Group}
+\label{tab:score_collapse}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.4cm} *{4}{>{\centering\arraybackslash}X}}
+\hline
+\textbf{Group} & \textbf{n} & \textbf{Clean: missed (\%)} & \textbf{Clean: mean score} & \textbf{Opus 6k: missed (\%)} & \textbf{Opus 6k: mean score} \\
+\hline
+AC1 & 1,340 & 5.4 & $+$0.293 & 0.7 & $-$0.019 \\
+AC2 & 1,178 & 6.0 & $+$0.258 & 0.8 & $-$0.036 \\
+AC3 & 697   & 4.3 & $+$0.242 & 1.1 & $-$0.053 \\
+\hline
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:score_collapse} compares the mean spoof-class score on clean audio against the most degraded condition, and shows the mechanism behind both symptoms. As reported in Table~\ref{tab:score_collapse}, the mean decision score for spoofed utterances falls from between $+0.24$ and $+0.29$ on clean audio to approximately zero under Opus at 6~kbps with heavy loss, consistently across all three groups. Because the frozen threshold sits at $-0.468$, scores collapsing toward zero still land on the spoof side of it, which is why the apparent miss rate falls in that table while the false-alarm rate at the same threshold rises sharply in Figure~\ref{fig:e2_degradation}. These are not separate problems but the same score collapse read from opposite classes, and the apparent improvement in miss rate is an artefact of where the threshold sits rather than a real gain.
+
+\textbf{Caveat on labelling.} The groups above come from the manifest field \texttt{attack\_tag}, which for this ASVspoof~5 subset holds acoustic-condition codes (AC1--AC3) rather than spoofing-algorithm identifiers. A true per-algorithm breakdown requires the \texttt{attack\_label} field instead; this is a parsing correction rather than a new measurement, since the decision scores needed for it have already been computed, and it is carried into the remaining work.
+
+\FloatBarrier
